@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cotação de Compras · Grano &amp; Afecto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: balcão de compras de pizzaria — direto, de trabalho
+   IDEA: um pedido de cotação impresso, com o preço vencedor marcado à caneta
+   PICTURE: o próprio comparativo; vencedor em verde, alerta em vermelho-tomate
+   COLOUR/TYPE: pedra clara, preto, tomate; Schibsted Grotesk
+   LAYOUT: coluna única no celular, cartões de item, tabela de resumo */
+:root{--bg:#efece6;--card:#fff;--ink:#1c1a17;--mute:#6b655d;--line:#e0dbd2;--red:#c8371e;--red2:#a82c16;--ok:#1d7a4a;--okbg:#e5f2ea;--warn:#8a5d00;--warnbg:#fbf0d4}
+@media (prefers-color-scheme:dark){:root{--bg:#161412;--card:#211e1b;--ink:#f1ede7;--mute:#a59d92;--line:#3a352f;--red:#ea5a3f;--red2:#ff7559;--ok:#55c993;--okbg:#16302a;--warn:#e9bd55;--warnbg:#382d12}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1,h2,h3{line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,5vw,36px)}h2{font-size:21px}h3{font-size:17px}
+p{margin:.3em 0}
+a{color:var(--red)}
+.wrap{max-width:980px;margin:0 auto;padding:16px max(4vw,14px) 120px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.top{background:#1c1a17;color:#fff}
+.top .wrap{padding-block:12px;padding-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em;font-size:17px}.brand b{color:var(--red2)}
+.nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.nav a{color:inherit;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:500;font-size:15px;opacity:.75}
+.nav a.on{background:rgba(255,255,255,.14);opacity:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--ok);flex:none;margin:0}
+.btn{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--red2)}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.g:hover{background:var(--bg)}
+.btn.ok{background:var(--ok)}
+.btn.s{min-height:36px;padding:6px 12px;font-size:14px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mute);white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.w{background:var(--warnbg);color:var(--warn)}.chip.r{background:var(--red);color:#fff}
+.load,.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;transition:.25s;z-index:20;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}.toast.bad{background:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:12px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(24px,4.5vw,32px);line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hero{background:var(--ok);border-color:var(--ok);color:#fff}.kpi.hero span{color:rgba(255,255,255,.85)}
+.it{border-top:1px solid var(--line);padding:14px 0}.it:first-child{border-top:0;padding-top:4px}
+.ith{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.ith b{font-size:17px}
+.q{font-weight:700;white-space:nowrap}
+.spec{color:var(--mute);font-size:14px}
+.off{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 10px;border-radius:10px;margin-top:6px;cursor:pointer;border:1px solid transparent}
+.off:hover{background:var(--bg)}
+.off.best{background:var(--okbg)}
+.off.pick{border-color:var(--ok)}
+.off .pr{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.off .pr small{display:block;color:var(--mute);font-size:12px}
+.off .nm small{display:block;color:var(--mute);font-size:12px}
+.diff{color:var(--red);font-size:12px;font-weight:700}
+.money{position:relative}.money i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:15px}.money input{padding-left:38px;font-variant-numeric:tabular-nums;font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:36px}
+.ed{display:grid;gap:8px;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr) 90px 100px auto;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.ed .x{min-height:44px}
+.ed .ob{grid-column:1/4}.ed .sim{grid-column:4/7}
+@media(max-width:760px){.ed{grid-template-columns:1fr 1fr}.ed .nm{grid-column:1/3}.ed .ob{grid-column:1/3}.ed .sim{grid-column:1/2}.ed .x{grid-column:2/3}}
+.inv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.inv:first-of-type{border-top:0}
+@media(max-width:600px){.inv{grid-template-columns:1fr}.acts{justify-content:flex-start}}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pick-list{display:grid;gap:2px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin:8px 0}
+.list a.cot{display:block;text-decoration:none;color:inherit}
+.list a.cot:hover .card{border-color:var(--ink)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:10;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:980px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.bar b{font-size:22px;font-variant-numeric:tabular-nums}
+.hist{font-size:12px;color:var(--mute)}
+.sec{margin-top:26px}
+.sec>h2{margin-bottom:4px}
+.msg{white-space:pre-wrap;font-size:14px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:8px 0}
+.hero-f{background:#1c1a17;color:#fff;padding:22px 0 18px}
+.hero-f .wrap{padding-bottom:0}
+.hero-f .mute{color:rgba(255,255,255,.7)}
+</style>
+<div id="app"><p class="load">Carregando…</p></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const SB_URL='https://oprmvzkonurbmqbwrham.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9wcm12emtvbnVyYm1xYndyaGFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0ODA0ODcsImV4cCI6MjEwOTA1NjQ4N30.67xYWT7kamlHQtbaVABDC5FhEmNk4VmUqmeNeNvWef4';
+const LOJA='Grano & Afecto';
+const UNIDADES=['un','cx','kg','g','pct','fd','lata','bisnaga','balde','sc','L','dz','bandeja','maço'];
+
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(n==null||isNaN(n))?'—':Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const qf=n=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:3});
+const pc=n=>(n*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const dBR=s=>{if(!s)return'';const [y,m,d]=String(s).slice(0,10).split('-');return `${d}/${m}/${y}`};
+const dtBR=s=>s?new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+const hoje=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`};
+const num=s=>{if(s==null)return null;s=String(s).trim().replace(/\s|R\$/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=Number(s);return isFinite(n)&&n>=0?n:null};
+const pBR=n=>n==null||n===''?'':String(n).replace('.',',');
+const spec=i=>[i.marca,i.embalagem].filter(Boolean).map(esc).join(' · ');
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+async function rpc(fn,body){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error((j&&(j.message||j.hint))||('Erro de conexão ('+r.status+')'));
+  return j;
+}
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className='toast show'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='toast',2800)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado!')}catch(e){window.prompt('Copie o texto abaixo:',txt)}}
+function wa(phone,text){let d=String(phone||'').replace(/\D/g,'');if(d&&d.length<=11)d='55'+d;return `https://wa.me/${d}?text=${encodeURIComponent(text)}`}
+
+/* ======================= FORNECEDOR ======================= */
+async function fornecedor(token){
+  app.innerHTML='<p class="load">Carregando cotação…</p>';
+  let D;
+  try{D=await rpc('compras_fornecedor_ver',{p_token:token})}
+  catch(e){app.innerHTML=`<div class="wrap"><div class="card empty"><h2>Não foi possível abrir</h2><p>${esc(e.message)}</p><p>Confira o link com a ${esc(LOJA)}.</p></div></div>`;return}
+  const key='cot-'+token;
+  let dr=null;try{dr=JSON.parse(ls.get(key)||'null')}catch(e){}
+  const st={};
+  D.itens.forEach(i=>{st[i.id]=(dr&&dr.it&&dr.it[i.id])||{preco:pBR(i.preco),disp:i.disponivel!==false,marca:i.marca_oferecida||'',obs:i.obs_preco||''}});
+  const ex={prazo_entrega:dr?.prazo_entrega??(D.convite.prazo_entrega||''),pagamento:dr?.pagamento??(D.convite.pagamento||''),obs:dr?.obs??(D.convite.obs_fornecedor||'')};
+  const fechada=D.cotacao.status!=='aberta';
+  const guarda=()=>ls.set(key,JSON.stringify({it:st,...ex}));
+  const total=()=>{let t=0,n=0;D.itens.forEach(i=>{const s=st[i.id],p=num(s.preco);if(s.disp&&p!=null){t+=p*i.quantidade;n++}});return{t,n}};
+  const subtxt=i=>{const s=st[i.id],p=num(s.preco);return !s.disp?'Não tenho':p==null?'':`${qf(i.quantidade)} × ${brl(p)} = <b>${brl(p*i.quantidade)}</b>`};
+
+  function tela(){
+    const dis=fechada?'disabled':'';
+    app.innerHTML=`
+    <header class="hero-f"><div class="wrap">
+      <p class="small mute">${esc(LOJA)} · Pedido de cotação</p>
+      <h1>${esc(D.cotacao.titulo)}</h1>
+      <p class="mute">Olá, <b style="color:#fff">${esc(D.fornecedor)}</b>. Coloque o seu <b style="color:#fff">preço por unidade</b> em cada item e toque em <b style="color:#fff">Enviar cotação</b>.${D.cotacao.prazo?` Responder até <b style="color:#fff">${dBR(D.cotacao.prazo)}</b>.`:''}</p>
+    </div></header>
+    <main class="wrap">
+      ${fechada?`<div class="card" style="background:var(--warnbg);color:var(--warn)"><b>Esta cotação foi encerrada.</b> Os preços não podem mais ser alterados.</div>`:''}
+      ${D.convite.respondido_em&&!fechada?`<div class="card" style="background:var(--okbg);color:var(--ok)">Você enviou seus preços em ${dtBR(D.convite.respondido_em)}. Pode alterar e enviar de novo quando quiser.</div>`:''}
+      ${D.cotacao.obs?`<div class="card"><b>Observações da ${esc(LOJA)}:</b><p>${esc(D.cotacao.obs)}</p></div>`:''}
+      <div class="card">
+        ${D.itens.map((i,k)=>{const s=st[i.id];return `
+        <div class="it" data-id="${i.id}">
+          <div class="ith"><b>${k+1}. ${esc(i.nome)}</b><span class="q">${qf(i.quantidade)} ${esc(i.unidade)}</span></div>
+          ${spec(i)?`<div class="spec">${spec(i)}</div>`:''}
+          ${i.aceita_similar?'<span class="chip ok">Aceita marca similar</span>':''}
+          ${i.obs?`<p class="small mute">${esc(i.obs)}</p>`:''}
+          <div class="grid" style="margin-top:8px">
+            <label class="f">Seu preço por ${esc(i.unidade)}<div class="money"><i>R$</i><input data-f="preco" inputmode="decimal" placeholder="0,00" value="${esc(s.preco)}" ${dis} ${s.disp?'':'disabled'}></div></label>
+            <label class="f">Marca que você entrega${i.marca?' (se for outra)':''}<input data-f="marca" value="${esc(s.marca)}" placeholder="${esc(i.marca||'Marca')}" ${dis}></label>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <label class="chk"><input type="checkbox" data-f="nao" ${s.disp?'':'checked'} ${dis}> Não tenho este item</label>
+            <span class="sp"></span><span class="small" data-sub>${subtxt(i)}</span>
+          </div>
+          <input data-f="obs" value="${esc(s.obs)}" placeholder="Observação (opcional)" ${dis} style="margin-top:6px">
+        </div>`}).join('')}
+      </div>
+      <div class="card grid">
+        <label class="f">Prazo de entrega<input data-x="prazo_entrega" value="${esc(ex.prazo_entrega)}" placeholder="Ex.: 2 dias úteis" ${dis}></label>
+        <label class="f">Condição de pagamento<input data-x="pagamento" value="${esc(ex.pagamento)}" placeholder="Ex.: boleto 14 dias" ${dis}></label>
+        <label class="f" style="grid-column:1/-1">Observações gerais<textarea data-x="obs" ${dis}>${esc(ex.obs)}</textarea></label>
+      </div>
+    </main>
+    <div class="bar"><div class="in">
+      <div><span class="small mute" id="tn"></span><br><b id="tt"></b></div><span class="sp"></span>
+      ${fechada?'':'<button class="btn ok" id="enviar">Enviar cotação</button>'}
+    </div></div>`;
+    tot();
+  }
+  function tot(){const {t,n}=total();$('#tt').textContent=brl(t);$('#tn').textContent=`Total · ${n} de ${D.itens.length} itens com preço`}
+  function enviado(){
+    const {t,n}=total();
+    app.innerHTML=`<main class="wrap"><div class="card empty" style="color:var(--ink)">
+      <h1 style="color:var(--ok)">Cotação enviada ✓</h1>
+      <p>Obrigado, ${esc(D.fornecedor)}! A ${esc(LOJA)} já recebeu seus preços.</p>
+      <p class="mute">${n} de ${D.itens.length} itens cotados · total ${brl(t)}</p>
+      <p style="margin-top:16px"><button class="btn g" id="editar">Alterar meus preços</button></p>
+    </div></main>`;
+    $('#editar').onclick=()=>{D.convite.respondido_em=new Date().toISOString();tela()};
+  }
+  app.addEventListener('input',e=>{
+    const el=e.target,it=el.closest('.it');
+    if(el.dataset.x){ex[el.dataset.x]=el.value;guarda();return}
+    if(!it)return;const id=it.dataset.id,s=st[id],f=el.dataset.f;
+    if(f==='preco')s.preco=el.value;else if(f==='marca')s.marca=el.value;else if(f==='obs')s.obs=el.value;
+    else if(f==='nao'){s.disp=!el.checked;const p=it.querySelector('[data-f=preco]');p.disabled=!s.disp;if(!s.disp)p.value='',s.preco=''}
+    guarda();it.querySelector('[data-sub]').innerHTML=subtxt(D.itens.find(i=>String(i.id)===id));tot();
+  });
+  app.addEventListener('click',async e=>{
+    if(e.target.id!=='enviar')return;
+    const b=e.target;
+    const falta=D.itens.filter(i=>st[i.id].disp&&num(st[i.id].preco)==null);
+    const ruim=D.itens.filter(i=>st[i.id].preco&&num(st[i.id].preco)==null);
+    if(ruim.length){toast(`Preço inválido em: ${ruim[0].nome}`,true);return}
+    if(falta.length&&!confirm(`${falta.length} item(ns) sem preço. Se você não tem, marque "Não tenho".\n\nEnviar assim mesmo?`))return;
+    b.disabled=true;b.textContent='Enviando…';
+    try{
+      await rpc('compras_fornecedor_salvar',{p_token:token,p_dados:{...ex,precos:D.itens.map(i=>({item_id:i.id,preco:st[i.id].disp?num(st[i.id].preco):null,disponivel:st[i.id].disp,marca_oferecida:st[i.id].marca,obs:st[i.id].obs}))}});
+      ls.del(key);enviado();window.scrollTo(0,0);
+    }catch(err){toast(err.message,true);b.disabled=false;b.textContent='Enviar cotação'}
+  });
+  tela();
+}
+
+/* ======================= PAINEL (ALEX) ======================= */
+const S={senha:ls.get('compras-senha'),data:null,draft:null,salvarCat:true,pick:false,editP:null,editF:null,filtro:''};
+const A=(acao,dados)=>rpc('compras_admin',{p_senha:S.senha,p_acao:acao,p_dados:dados||{}});
+const linkBase=()=>location.href.split(/[?#]/)[0];
+const F=id=>S.data.fornecedores.find(f=>f.id===id)||{nome:'(removido)'};
+
+function login(err){
+  app.innerHTML=`<main class="wrap" style="max-width:420px;padding-top:12vh">
+    <p class="brand">${esc(LOJA)} · <b>Compras</b></p>
+    <h1 style="margin:6px 0 18px">Painel de cotações</h1>
+    <form data-form="login" class="card">
+      <label class="f">Senha<input type="password" name="senha" autocomplete="current-password" required></label>
+      ${err?`<p class="small" style="color:var(--red)">${esc(err)}</p>`:''}
+      <button class="btn" style="width:100%;margin-top:12px">Entrar</button>
+    </form></main>`;
+}
+async function painel(){
+  if(!S.senha)return login();
+  app.innerHTML='<p class="load">Carregando…</p>';
+  try{await recarregar()}
+  catch(e){if(/senha/i.test(e.message)){ls.del('compras-senha');S.senha=null;login(e.message)}else app.innerHTML=`<div class="wrap"><div class="card empty"><p>${esc(e.message)}</p><button class="btn" data-a="tentar">Tentar de novo</button></div></div>`}
+}
+async function recarregar(){S.data=await A('carregar');S.calc={};S.data.cotacoes.forEach(c=>S.calc[c.id]=calc(c));historico();draw()}
+
+function calc(c){
+  const V=c.convites.map(v=>({...v,f:F(v.fornecedor_id),pm:Object.fromEntries(v.precos.map(p=>[p.item_id,p]))}));
+  const items=c.itens.map(i=>{
+    const offers=V.map(v=>{const p=v.pm[i.id];return p&&p.disponivel&&p.preco!=null?{v,fid:v.fornecedor_id,preco:+p.preco,marca:p.marca_oferecida,obs:p.obs}:null}).filter(Boolean).sort((a,b)=>a.preco-b.preco);
+    const sem=V.filter(v=>v.respondido_em&&!offers.some(o=>o.fid===v.fornecedor_id));
+    const min=offers[0]||null,max=offers[offers.length-1]||null;
+    const chosen=offers.find(o=>o.fid===i.fornecedor_escolhido_id)||min;
+    return{i,q:+i.quantidade,offers,sem,min,max,chosen};
+  });
+  const sum=f=>items.reduce((s,x)=>s+(f(x)||0),0);
+  const pedido=sum(x=>x.chosen&&x.chosen.preco*x.q),pior=sum(x=>x.max&&x.max.preco*x.q),melhor=sum(x=>x.min&&x.min.preco*x.q);
+  const comOferta=items.filter(x=>x.offers.length).length;
+  const sup=V.map(v=>{let tot=0,n=0,mesmos=0,wins=0;items.forEach(x=>{const o=x.offers.find(o=>o.fid===v.fornecedor_id);if(o){tot+=o.preco*x.q;n++;mesmos+=x.chosen.preco*x.q;if(x.min.fid===v.fornecedor_id)wins++}});return{v,tot,n,dif:tot-mesmos,wins,completo:comOferta>0&&n===comOferta}}).sort((a,b)=>b.n-a.n||a.tot-b.tot);
+  const completos=sup.filter(s=>s.completo).sort((a,b)=>a.tot-b.tot);
+  return{V,items,pedido,pior,melhor,comOferta,sup,completos,resp:V.filter(v=>v.respondido_em).length};
+}
+function historico(){
+  S.hist={};
+  [...S.data.cotacoes].sort((a,b)=>a.created_at<b.created_at?1:-1).forEach(c=>S.calc[c.id].items.forEach(x=>{
+    if(!x.i.produto_id||!x.chosen)return;(S.hist[x.i.produto_id]??=[]).push({cid:c.id,data:c.created_at,preco:x.chosen.preco,forn:x.chosen.v.f.nome,un:x.i.unidade})}));
+}
+const ultimo=(pid,c)=>(S.hist[pid]||[]).find(h=>!c||(h.cid!==c.id&&h.data<c.created_at));
+
+function draw(){
+  const h=location.hash.slice(1)||'cotacoes';
+  const tab=h.startsWith('cot')||h==='nova'?'cotacoes':h;
+  let body='';
+  if(h==='produtos')body=vProdutos();
+  else if(h==='fornecedores')body=vFornecedores();
+  else if(h==='nova'){if(!S.draft)S.draft={titulo:'Compras '+hoje(),prazo:'',obs:'',itens:[]};body=vEditor()}
+  else if(h.startsWith('cot-')){const c=S.data.cotacoes.find(c=>String(c.id)===h.slice(4));body=!c?'<div class="card empty">Cotação não encontrada.</div>':(S.draft&&S.draft.id===c.id?vEditor():vCotacao(c))}
+  else body=vLista();
+  app.innerHTML=`<header class="top"><div class="wrap">
+    <span class="brand">${esc(LOJA)} · <b>Compras</b></span>
+    <nav class="nav">${[['cotacoes','Cotações'],['produtos','Produtos'],['fornecedores','Fornecedores']].map(([k,t])=>`<a href="#${k}" class="${tab===k?'on':''}">${t}</a>`).join('')}</nav>
+  </div></header><main class="wrap">${body}
+  <p class="small mute" style="margin-top:40px;text-align:center"><a href="#" data-a="senha">Trocar senha</a> · <a href="#" data-a="sair">Sair</a></p></main>`;
+}
+
+/* ---- Lista de cotações ---- */
+function vLista(){
+  const cs=S.data.cotacoes;
+  return `<div class="row" style="margin-top:8px"><h1 class="sp">Cotações</h1><a class="btn" href="#nova" data-a="nova">+ Nova cotação</a></div>
+  ${!cs.length?`<div class="card empty"><h3>Nenhuma cotação ainda</h3><p>Cadastre seus produtos em <a href="#produtos">Produtos</a> e crie a primeira cotação. Depois é só mandar o link para cada fornecedor.</p></div>`:''}
+  <div class="list">${cs.map(c=>{const k=S.calc[c.id];return `<a class="cot" href="#cot-${c.id}"><div class="card">
+    <div class="row"><h3 class="sp">${esc(c.titulo)}</h3>${c.status==='aberta'?'<span class="chip ok">Aberta</span>':'<span class="chip">Encerrada</span>'}</div>
+    <p class="small mute">${c.itens.length} itens · ${k.resp} de ${k.V.length} fornecedores responderam${c.prazo?` · prazo ${dBR(c.prazo)}`:''}</p>
+    ${k.pedido?`<p class="small">Melhor combinação: <b class="n">${brl(k.pedido)}</b>${k.pior-k.pedido>0?` · <span style="color:var(--ok);font-weight:700">economia de ${brl(k.pior-k.pedido)}</span>`:''}</p>`:''}
+  </div></a>`}).join('')}</div>`;
+}
+
+/* ---- Editor de cotação ---- */
+function vEditor(){
+  const d=S.draft,P=S.data.produtos.filter(p=>p.ativo);
+  const cats=[...new Set(P.map(p=>p.categoria).filter(Boolean))].sort();
+  return `<div class="row" style="margin-top:8px"><h1 class="sp">${d.id?'Editar cotação':'Nova cotação'}</h1></div>
+  <div class="card grid">
+    <label class="f" style="grid-column:1/-1">Título<input data-d="titulo" value="${esc(d.titulo)}" placeholder="Ex.: Compras da semana"></label>
+    <label class="f">Responder até<input type="date" data-d="prazo" value="${esc(d.prazo||'')}"></label>
+    <label class="f" style="grid-column:1/-1">Observação para os fornecedores<input data-d="obs" value="${esc(d.obs||'')}" placeholder="Ex.: entrega até sexta de manhã"></label>
+  </div>
+  <div class="card">
+    <h2>Itens (${d.itens.length})</h2>
+    <div class="grid" style="margin:10px 0">
+      <label class="f">Adicionar do catálogo<input list="cat" id="addp" placeholder="${P.length?'Digite para buscar…':'Catálogo vazio'}"></label>
+      ${cats.length?`<label class="f">Adicionar categoria inteira<select id="addc"><option value="">Escolha…</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>`:''}
+    </div>
+    <datalist id="cat">${P.map(p=>`<option value="${esc(pLabel(p))}">`).join('')}</datalist>
+    ${d.itens.map((i,k)=>`<div class="ed" data-i="${k}">
+      <label class="f nm">Produto<input data-e="nome" value="${esc(i.nome)}" placeholder="Ex.: Requeijão cremoso"></label>
+      <label class="f">Marca desejada<input data-e="marca" value="${esc(i.marca||'')}" placeholder="Ex.: Catupiry"></label>
+      <label class="f">Tamanho/embalagem<input data-e="embalagem" value="${esc(i.embalagem||'')}" placeholder="Ex.: bisnaga 1,5 kg"></label>
+      <label class="f">Qtd<input data-e="quantidade" inputmode="decimal" value="${esc(pBR(i.quantidade))}"></label>
+      <label class="f">Unidade<select data-e="unidade">${[...new Set([...UNIDADES,i.unidade||'un'])].map(u=>`<option ${u===(i.unidade||'un')?'selected':''}>${esc(u)}</option>`).join('')}</select></label>
+      <button class="btn g x" data-a="rmItem" data-i="${k}" aria-label="Remover item">✕</button>
+      <label class="f ob">Observação<input data-e="obs" value="${esc(i.obs||'')}" placeholder="Opcional"></label>
+      <label class="chk sim"><input type="checkbox" data-e="aceita_similar" ${i.aceita_similar?'checked':''}> Aceita marca similar</label>
+    </div>`).join('')}
+    <div class="row" style="margin-top:12px"><button class="btn g" data-a="addAvulso">+ Item avulso</button>
+      <label class="chk small"><input type="checkbox" id="salvarCat" ${S.salvarCat?'checked':''}> Salvar itens avulsos no catálogo</label></div>
+  </div>
+  <div class="row"><span class="sp"></span><button class="btn g" data-a="cancelar">Cancelar</button><button class="btn" data-a="salvarCot">Salvar cotação</button></div>`;
+}
+const pLabel=p=>[p.nome,p.marca,p.embalagem].filter(Boolean).join(' · ');
+const pItem=p=>({id:null,produto_id:p.id,nome:p.nome,marca:p.marca||'',embalagem:p.embalagem||'',unidade:p.unidade||'un',quantidade:1,aceita_similar:false,obs:''});
+
+/* ---- Cotação: fornecedores, comparativo, pedidos ---- */
+function vCotacao(c){
+  const k=S.calc[c.id],aberta=c.status==='aberta';
+  const conv=S.data.fornecedores.filter(f=>f.ativo&&!c.convites.some(v=>v.fornecedor_id===f.id));
+  const econ=k.pior-k.pedido;
+  const unico=k.completos[0];
+  const grupos={};k.items.forEach(x=>{if(x.chosen)(grupos[x.chosen.fid]??=[]).push(x)});
+  const semOferta=k.items.filter(x=>!x.offers.length);
+  return `<p style="margin-top:8px"><a href="#cotacoes" class="small">← Cotações</a></p>
+  <div class="row"><h1 class="sp">${esc(c.titulo)}</h1>${aberta?'<span class="chip ok">Aberta</span>':'<span class="chip">Encerrada</span>'}</div>
+  <p class="mute small">${c.itens.length} itens${c.prazo?` · responder até ${dBR(c.prazo)}`:''}${c.obs?` · ${esc(c.obs)}`:''}</p>
+  <div class="row" style="margin-top:10px">
+    <button class="btn g s" data-a="editarCot" data-id="${c.id}">Editar itens</button>
+    <button class="btn g s" data-a="status" data-id="${c.id}" data-v="${aberta?'fechada':'aberta'}">${aberta?'Encerrar cotação':'Reabrir'}</button>
+    <button class="btn g s" data-a="duplicar" data-id="${c.id}">Duplicar</button>
+    <button class="btn g s" data-a="excluirCot" data-id="${c.id}" style="color:var(--red)">Excluir</button>
+  </div>
+
+  <section class="sec"><h2>Fornecedores</h2>
+  <p class="small mute">Mande o link de cada um pelo WhatsApp. Cada fornecedor só vê a própria cotação.</p>
+  <div class="card">${!c.convites.length?'<p class="mute">Nenhum fornecedor convidado ainda.</p>':''}
+    ${k.V.map(v=>{const link=linkBase()+'?c='+v.token;return `<div class="inv">
+      <div><b>${esc(v.f.nome)}</b> ${v.respondido_em?`<span class="chip ok">Respondeu ${dtBR(v.respondido_em)}</span>`:v.aberto_em?'<span class="chip w">Abriu o link</span>':'<span class="chip">Não abriu</span>'}
+        ${v.prazo_entrega||v.pagamento||v.obs_fornecedor?`<div class="small mute">${[v.prazo_entrega&&'Entrega: '+esc(v.prazo_entrega),v.pagamento&&'Pagamento: '+esc(v.pagamento),v.obs_fornecedor&&esc(v.obs_fornecedor)].filter(Boolean).join(' · ')}</div>`:''}</div>
+      <div class="acts">
+        <a class="btn ok s" target="_blank" rel="noopener" href="${esc(wa(v.f.whatsapp,msgConvite(c,v.f,link)))}">WhatsApp</a>
+        <button class="btn g s" data-a="copiar" data-t="${esc(link)}">Copiar link</button>
+        <button class="btn g s" data-a="rmConv" data-id="${v.id}" aria-label="Remover fornecedor da cotação">✕</button>
+      </div></div>`}).join('')}
+    ${S.pick?`<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:12px">
+      <b>Convidar fornecedores</b>
+      ${conv.length?`<div class="pick-list">${conv.map(f=>`<label class="chk"><input type="checkbox" class="pk" value="${f.id}"> ${esc(f.nome)}</label>`).join('')}</div>
+      <div class="row"><button class="btn s" data-a="convidar" data-id="${c.id}">Adicionar selecionados</button><button class="btn g s" data-a="pick">Fechar</button></div>`:`<p class="small mute">Todos os fornecedores ativos já estão nesta cotação. <a href="#fornecedores">Cadastrar outro</a></p>`}
+    </div>`:`<div style="margin-top:10px"><button class="btn g s" data-a="pick">+ Convidar fornecedores</button></div>`}
+  </div></section>
+
+  ${k.resp?`<section class="sec"><h2>Resultado</h2>
+  <div class="kpis">
+    <div class="kpi hero"><span>Comprando o melhor de cada item</span><b>${brl(k.pedido)}</b><span>${k.comOferta} de ${c.itens.length} itens com preço</span></div>
+    <div class="kpi"><span>Economia vs. pior preço de cada item</span><b style="color:var(--ok)">${brl(econ)}</b><span>${k.pior?pc(econ/k.pior)+' a menos':''}</span></div>
+    <div class="kpi"><span>Melhor fornecedor único (completo)</span>${unico?`<b>${brl(unico.tot)}</b><span>${esc(unico.v.f.nome)} · ${unico.tot-k.pedido>0.004?'dividir economiza '+brl(unico.tot-k.pedido):'já é a melhor opção'}</span>`:'<b>—</b><span>Ninguém cotou todos os itens</span>'}</div>
+  </div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Fornecedor</th><th class="n">Itens cotados</th><th class="n">Total cotado</th><th class="n">Mais barato em</th><th class="n">Diferença nos mesmos itens</th></tr></thead><tbody>
+    ${k.sup.map(s=>`<tr><td><b>${esc(s.v.f.nome)}</b>${s.v.respondido_em?'':' <span class="chip">aguardando</span>'}</td><td class="n">${s.n} de ${c.itens.length}</td><td class="n">${s.n?brl(s.tot):'—'}</td><td class="n">${s.wins} ${s.wins===1?'item':'itens'}</td><td class="n" style="color:${s.dif>0.004?'var(--red)':'var(--ok)'}">${s.n?(s.dif>0.004?'+'+brl(s.dif):'melhor preço'):'—'}</td></tr>`).join('')}
+  </tbody></table>
+  <p class="small mute">"Diferença nos mesmos itens": quanto você pagaria a mais comprando desse fornecedor os itens que ele cotou, em vez do preço escolhido.</p></div>
+  </section>
+
+  <section class="sec"><h2>Item a item</h2>
+  <p class="small mute">O mais barato já vem marcado. Toque em outro fornecedor para trocar a escolha (por qualidade, prazo etc.).</p>
+  <div class="card">${k.items.map(x=>{const u=x.i.produto_id&&ultimo(x.i.produto_id,c);return `<div class="it">
+    <div class="ith"><b>${esc(x.i.nome)}</b><span class="q">${qf(x.q)} ${esc(x.i.unidade)}</span></div>
+    ${spec(x.i)?`<div class="spec">${spec(x.i)}</div>`:''}
+    ${u?`<div class="hist">Cotação anterior: ${brl(u.preco)}/${esc(u.un)} · ${esc(u.forn)} · ${dBR(u.data)}${x.min?` · ${x.min.preco>u.preco+0.004?'<span style="color:var(--red)">subiu '+pc(x.min.preco/u.preco-1)+'</span>':x.min.preco<u.preco-0.004?'<span style="color:var(--ok)">caiu '+pc(1-x.min.preco/u.preco)+'</span>':'mesmo preço'}`:''}</div>`:''}
+    ${!x.offers.length?'<p class="small" style="color:var(--red)">Nenhum preço recebido para este item.</p>':''}
+    ${x.offers.map(o=>`<label class="off ${o===x.min?'best':''} ${o===x.chosen?'pick':''}">
+      <input type="radio" name="e${x.i.id}" data-a="escolher" data-item="${x.i.id}" value="${o.fid}" ${o===x.chosen?'checked':''} >
+      <span class="nm"><b>${esc(o.v.f.nome)}</b>${o.marca?`<small>Marca: ${esc(o.marca)}</small>`:''}${o.obs?`<small>${esc(o.obs)}</small>`:''}</span>
+      <span class="pr"><b>${brl(o.preco)}</b><small>${brl(o.preco*x.q)}</small>${o!==x.min?`<span class="diff">+${brl((o.preco-x.min.preco)*x.q)}</span>`:''}</span>
+    </label>`).join('')}
+    ${x.sem.length?`<p class="small mute" style="margin-top:4px">Não têm: ${x.sem.map(v=>esc(v.f.nome)).join(', ')}</p>`:''}
+  </div>`}).join('')}</div></section>
+
+  <section class="sec"><h2>Pedidos por fornecedor</h2>
+  <p class="small mute">Já separado pela sua escolha. Mande direto pelo WhatsApp.</p>
+  ${Object.entries(grupos).map(([fid,xs])=>{const f=F(+fid),t=xs.reduce((s,x)=>s+x.chosen.preco*x.q,0),m=msgPedido(c,f,xs,t);return `<div class="card">
+    <div class="row"><h3 class="sp">${esc(f.nome)}</h3><b class="n">${brl(t)}</b></div>
+    <div class="msg">${esc(m)}</div>
+    <div class="row"><a class="btn ok s" target="_blank" rel="noopener" href="${esc(wa(f.whatsapp,m))}">Enviar pedido no WhatsApp</a><button class="btn g s" data-a="copiar" data-t="${esc(m)}">Copiar</button></div>
+  </div>`}).join('')}
+  ${semOferta.length?`<div class="card"><b style="color:var(--red)">Sem preço (${semOferta.length})</b><p class="small">${semOferta.map(x=>esc(x.i.nome)).join(', ')}</p></div>`:''}
+  </section>`
+  :`<section class="sec"><h2>Itens pedidos</h2><div class="card">${c.itens.map(i=>`<div class="it"><div class="ith"><b>${esc(i.nome)}</b><span class="q">${qf(i.quantidade)} ${esc(i.unidade)}</span></div>${spec(i)?`<div class="spec">${spec(i)}</div>`:''}</div>`).join('')||'<p class="mute">Sem itens.</p>'}</div>
+  <p class="mute small">O comparativo aparece aqui assim que o primeiro fornecedor responder.</p></section>`}`;
+}
+function msgConvite(c,f,link){return `Olá${f.contato?' '+f.contato:''}! Aqui é da ${LOJA}. Estamos fazendo a cotação "${c.titulo}"${c.prazo?` e precisamos da resposta até ${dBR(c.prazo)}`:''}.\n\nÉ só abrir o link, colocar seus preços e tocar em Enviar:\n${link}\n\nObrigado!`}
+function msgPedido(c,f,xs,t){return `Olá${f.contato?' '+f.contato:''}! Pedido da ${LOJA}:\n\n${xs.map(x=>`• ${qf(x.q)} ${x.i.unidade} ${x.i.nome}${x.chosen.marca||x.i.marca?' '+(x.chosen.marca||x.i.marca):''}${x.i.embalagem?' ('+x.i.embalagem+')':''} — ${brl(x.chosen.preco)} = ${brl(x.chosen.preco*x.q)}`).join('\n')}\n\nTotal: ${brl(t)}\nConforme a cotação que você enviou. Obrigado!`}
+
+/* ---- Produtos ---- */
+function vProdutos(){
+  const e=S.editP,P=S.data.produtos,q=S.filtro.toLowerCase();
+  const lista=P.filter(p=>!q||pLabel(p).toLowerCase().includes(q)||(p.categoria||'').toLowerCase().includes(q));
+  const cats={};lista.forEach(p=>(cats[p.categoria||'Sem categoria']??=[]).push(p));
+  const catList=[...new Set(P.map(p=>p.categoria).filter(Boolean))].sort();
+  const p=e==='novo'?{}:P.find(p=>p.id===e)||null;
+  return `<div class="row" style="margin-top:8px"><h1 class="sp">Produtos</h1><button class="btn" data-a="novoP">+ Novo produto</button></div>
+  <p class="small mute">Seu catálogo de compras. Ao montar uma cotação, você puxa os itens daqui.</p>
+  ${p?`<form class="card grid" data-form="produto">
+    <input type="hidden" name="id" value="${p.id||''}">
+    <label class="f" style="grid-column:1/-1">Produto<input name="nome" value="${esc(p.nome||'')}" required placeholder="Ex.: Requeijão cremoso"></label>
+    <label class="f">Marca preferida<input name="marca" value="${esc(p.marca||'')}" placeholder="Ex.: Catupiry"></label>
+    <label class="f">Tamanho/embalagem<input name="embalagem" value="${esc(p.embalagem||'')}" placeholder="Ex.: bisnaga 1,5 kg"></label>
+    <label class="f">Unidade de compra<select name="unidade">${[...new Set([...UNIDADES,p.unidade||'un'])].map(u=>`<option ${u===(p.unidade||'un')?'selected':''}>${esc(u)}</option>`).join('')}</select></label>
+    <label class="f">Categoria<input name="categoria" list="cats" value="${esc(p.categoria||'')}" placeholder="Ex.: Laticínios"></label>
+    <datalist id="cats">${catList.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="row" style="grid-column:1/-1">${p.id?`<label class="chk"><input type="checkbox" name="ativo" ${p.ativo?'checked':''}> Ativo</label><button type="button" class="btn g s" data-a="rmP" data-id="${p.id}" style="color:var(--red)">Excluir</button>`:''}<span class="sp"></span><button type="button" class="btn g" data-a="fecharP">Cancelar</button><button class="btn">Salvar</button></div>
+  </form>`:''}
+  ${P.length?`<input id="filtro" placeholder="Buscar produto ou categoria…" value="${esc(S.filtro)}" style="margin:8px 0">`:'<div class="card empty"><p>Nenhum produto ainda. Comece pelos que você mais compra: mussarela, requeijão, farinha, calabresa, molho…</p></div>'}
+  ${Object.entries(cats).sort().map(([cat,ps])=>`<div class="card"><h3>${esc(cat)}</h3>${ps.map(p=>{const u=ultimo(p.id);return `<div class="it row" style="cursor:pointer" data-a="editP" data-id="${p.id}">
+    <div class="sp"><b>${esc(p.nome)}</b>${p.ativo?'':' <span class="chip">inativo</span>'}<div class="spec">${[p.marca,p.embalagem,p.unidade].filter(Boolean).map(esc).join(' · ')}</div></div>
+    <div style="text-align:right">${u?`<b class="n">${brl(u.preco)}</b><div class="hist">${esc(u.forn)} · ${dBR(u.data)}</div>`:'<span class="hist">sem histórico</span>'}</div>
+  </div>`}).join('')}</div>`).join('')}`;
+}
+
+/* ---- Fornecedores ---- */
+function vFornecedores(){
+  const e=S.editF,L=S.data.fornecedores;
+  const f=e==='novo'?{}:L.find(f=>f.id===e)||null;
+  const stats=id=>{let conv=0,resp=0,wins=0;S.data.cotacoes.forEach(c=>{const v=c.convites.find(v=>v.fornecedor_id===id);if(v){conv++;if(v.respondido_em)resp++}S.calc[c.id].items.forEach(x=>{if(x.min&&x.min.fid===id)wins++})});return{conv,resp,wins}};
+  return `<div class="row" style="margin-top:8px"><h1 class="sp">Fornecedores</h1><button class="btn" data-a="novoF">+ Novo fornecedor</button></div>
+  <p class="small mute">Coloque o WhatsApp de cada um para mandar o link com um toque.</p>
+  ${f?`<form class="card grid" data-form="fornecedor">
+    <input type="hidden" name="id" value="${f.id||''}">
+    <label class="f">Empresa<input name="nome" value="${esc(f.nome||'')}" required></label>
+    <label class="f">Contato (vendedor)<input name="contato" value="${esc(f.contato||'')}" placeholder="Ex.: Marcos"></label>
+    <label class="f">WhatsApp<input name="whatsapp" inputmode="tel" value="${esc(f.whatsapp||'')}" placeholder="(47) 99999-9999"></label>
+    <label class="f">Observação<input name="obs" value="${esc(f.obs||'')}" placeholder="Ex.: entrega terça e sexta"></label>
+    <div class="row" style="grid-column:1/-1">${f.id?`<label class="chk"><input type="checkbox" name="ativo" ${f.ativo?'checked':''}> Ativo</label><button type="button" class="btn g s" data-a="rmF" data-id="${f.id}" style="color:var(--red)">Excluir</button>`:''}<span class="sp"></span><button type="button" class="btn g" data-a="fecharF">Cancelar</button><button class="btn">Salvar</button></div>
+  </form>`:''}
+  <div class="card">${L.map(f=>{const s=stats(f.id);return `<div class="it row" style="cursor:pointer" data-a="editF" data-id="${f.id}">
+    <div class="sp"><b>${esc(f.nome)}</b>${f.ativo?'':' <span class="chip">inativo</span>'}${f.whatsapp?'':' <span class="chip w">sem WhatsApp</span>'}
+      <div class="spec">${[f.contato,f.whatsapp,f.obs].filter(Boolean).map(esc).join(' · ')}</div></div>
+    <div class="small mute" style="text-align:right">${s.conv?`respondeu ${s.resp}/${s.conv}<br>mais barato em ${s.wins}`:''}</div>
+  </div>`}).join('')||'<p class="mute">Nenhum fornecedor.</p>'}</div>`;
+}
+
+/* ---- Eventos do painel ---- */
+function bindPainel(){
+  window.addEventListener('hashchange',()=>{S.pick=false;if(!location.hash.startsWith('#cot-')&&location.hash!=='#nova')S.draft=null;S.data&&draw();window.scrollTo(0,0)});
+  app.addEventListener('submit',async e=>{
+    e.preventDefault();const fd=Object.fromEntries(new FormData(e.target)),b=e.target.querySelector('button:not([type])');
+    if(b)b.disabled=true;
+    try{
+      if(e.target.dataset.form==='login'){S.senha=fd.senha;await A('login');ls.set('compras-senha',S.senha);return painel()}
+      if(e.target.dataset.form==='produto'){await A('produto_salvar',{...fd,ativo:fd.id?!!fd.ativo:true});S.editP=null;toast('Produto salvo')}
+      if(e.target.dataset.form==='fornecedor'){await A('fornecedor_salvar',{...fd,ativo:fd.id?!!fd.ativo:true});S.editF=null;toast('Fornecedor salvo')}
+      await recarregar();
+    }catch(err){if(e.target.dataset.form==='login'){S.senha=null;return login(err.message)}toast(err.message,true);if(b)b.disabled=false}
+  });
+  app.addEventListener('input',e=>{
+    const el=e.target;
+    if(el.id==='filtro'){S.filtro=el.value;const pos=el.selectionStart;draw();const n=$('#filtro');n.focus();n.setSelectionRange(pos,pos);return}
+    if(!S.draft)return;
+    if(el.dataset.d){S.draft[el.dataset.d]=el.value;return}
+    const row=el.closest('[data-i]');if(row&&el.dataset.e){const it=S.draft.itens[+row.dataset.i];it[el.dataset.e]=el.type==='checkbox'?el.checked:el.dataset.e==='quantidade'?el.value:el.value}
+  });
+  app.addEventListener('change',async e=>{
+    const el=e.target;
+    if(el.id==='salvarCat'){S.salvarCat=el.checked;return}
+    if(el.id==='addp'){const p=S.data.produtos.find(p=>pLabel(p)===el.value);if(p){S.draft.itens.push(pItem(p));draw();$('#addp').focus()}return}
+    if(el.id==='addc'){const ps=S.data.produtos.filter(p=>p.ativo&&p.categoria===el.value&&!S.draft.itens.some(i=>i.produto_id===p.id));ps.forEach(p=>S.draft.itens.push(pItem(p)));toast(`${ps.length} itens adicionados`);draw();return}
+    if(el.dataset.a==='escolher'){
+      const item=+el.dataset.item,fid=+el.value;
+      S.data.cotacoes.forEach(c=>c.itens.forEach(i=>{if(i.id===item)i.fornecedor_escolhido_id=fid}));
+      const c=S.data.cotacoes.find(c=>c.itens.some(i=>i.id===item));S.calc[c.id]=calc(c);historico();
+      const y=window.scrollY;draw();window.scrollTo(0,y);
+      try{await A('escolher',{item_id:item,fornecedor_id:fid})}catch(err){toast(err.message,true)}
+    }
+  });
+  app.addEventListener('click',async e=>{
+    const el=e.target.closest('[data-a]');if(!el||el.dataset.a==='escolher')return;
+    const a=el.dataset.a,id=el.dataset.id?+el.dataset.id:null;
+    const c=id&&S.data?S.data.cotacoes.find(c=>c.id===id):null;
+    const run=async(fn,ok)=>{el.disabled=true;try{await fn();if(ok)toast(ok);await recarregar()}catch(err){toast(err.message,true);el.disabled=false}};
+    switch(a){
+      case 'tentar':return painel();
+      case 'sair':e.preventDefault();ls.del('compras-senha');S.senha=null;S.data=null;location.hash='';return login();
+      case 'senha':{e.preventDefault();const n=window.prompt('Nova senha do painel (mínimo 8 caracteres):');if(!n)return;try{await A('senha_trocar',{nova:n});S.senha=n;ls.set('compras-senha',n);toast('Senha alterada')}catch(err){toast(err.message,true)}return}
+      case 'nova':S.draft={titulo:'Compras '+hoje(),prazo:'',obs:'',itens:[]};return;
+      case 'copiar':return copy(el.dataset.t);
+      case 'pick':S.pick=!S.pick;return draw();
+      case 'convidar':{const ids=[...app.querySelectorAll('.pk:checked')].map(x=>+x.value);if(!ids.length)return toast('Marque pelo menos um fornecedor',true);S.pick=false;return run(()=>A('convidar',{cotacao_id:id,fornecedor_ids:ids}),'Fornecedores adicionados')}
+      case 'rmConv':if(!confirm('Remover este fornecedor da cotação? Os preços que ele enviou serão apagados.'))return;return run(()=>A('convite_excluir',{id}),'Removido');
+      case 'status':return run(()=>A('cotacao_status',{id,status:el.dataset.v}),el.dataset.v==='fechada'?'Cotação encerrada':'Cotação reaberta');
+      case 'excluirCot':if(!confirm(`Excluir a cotação "${c.titulo}" e todos os preços recebidos?`))return;el.disabled=true;try{await A('cotacao_excluir',{id});location.hash='#cotacoes';await recarregar();toast('Cotação excluída')}catch(err){toast(err.message,true)}return;
+      case 'editarCot':S.draft={id:c.id,titulo:c.titulo,prazo:c.prazo||'',obs:c.obs||'',itens:c.itens.map(i=>({...i,quantidade:pBR(i.quantidade)}))};return draw();
+      case 'duplicar':S.draft={titulo:c.titulo+' (cópia)',prazo:'',obs:c.obs||'',itens:c.itens.map(i=>({id:null,produto_id:i.produto_id,nome:i.nome,marca:i.marca,embalagem:i.embalagem,unidade:i.unidade,quantidade:pBR(i.quantidade),aceita_similar:i.aceita_similar,obs:i.obs}))};location.hash='#nova';return;
+      case 'addAvulso':{const v=($('#addp')||{}).value||'';S.draft.itens.push({id:null,produto_id:null,nome:v,marca:'',embalagem:'',unidade:'un',quantidade:1,aceita_similar:false,obs:''});draw();const r=app.querySelectorAll('.ed [data-e=nome]');r[r.length-1].focus();return}
+      case 'rmItem':S.draft.itens.splice(+el.dataset.i,1);return draw();
+      case 'cancelar':{const d=S.draft;S.draft=null;if(d&&d.id)return draw();location.hash='#cotacoes';return}
+      case 'salvarCot':return salvarCot(el);
+      case 'novoP':S.editP='novo';draw();return $('[name=nome]').focus();
+      case 'editP':S.editP=id;draw();return window.scrollTo(0,0);
+      case 'fecharP':S.editP=null;return draw();
+      case 'rmP':if(!confirm('Excluir este produto do catálogo? As cotações antigas continuam com o item.'))return;S.editP=null;return run(()=>A('produto_excluir',{id}),'Produto excluído');
+      case 'novoF':S.editF='novo';draw();return $('[name=nome]').focus();
+      case 'editF':S.editF=id;draw();return window.scrollTo(0,0);
+      case 'fecharF':S.editF=null;return draw();
+      case 'rmF':if(!confirm('Excluir este fornecedor? Se ele já participou de cotações, fica só inativo para manter o histórico.'))return;S.editF=null;return run(()=>A('fornecedor_excluir',{id}),'Pronto');
+    }
+  });
+}
+async function salvarCot(b){
+  const d=S.draft;
+  if(!d.titulo.trim())return toast('Dê um título para a cotação',true);
+  const itens=d.itens.filter(i=>String(i.nome||'').trim());
+  if(!itens.length)return toast('Adicione pelo menos um item',true);
+  for(const i of itens){if(num(i.quantidade)==null||num(i.quantidade)<=0)return toast(`Quantidade inválida em: ${i.nome}`,true)}
+  if(d.id){const c=S.data.cotacoes.find(c=>c.id===d.id),fora=c.itens.filter(i=>!itens.some(x=>x.id===i.id)&&c.convites.some(v=>v.precos.some(p=>p.item_id===i.id)));
+    if(fora.length&&!confirm(`${fora.length} item(ns) removido(s) já têm preços de fornecedores, que serão apagados. Continuar?`))return}
+  b.disabled=true;b.textContent='Salvando…';
+  try{
+    for(const i of itens){if(!i.produto_id&&S.salvarCat){const r=await A('produto_salvar',{nome:i.nome,marca:i.marca,embalagem:i.embalagem,unidade:i.unidade});i.produto_id=r.id}}
+    const r=await A('cotacao_salvar',{id:d.id||'',titulo:d.titulo,prazo:d.prazo,obs:d.obs,itens:itens.map(i=>({id:i.id||'',produto_id:i.produto_id||'',nome:String(i.nome).trim(),marca:i.marca,embalagem:i.embalagem,unidade:i.unidade,quantidade:num(i.quantidade),aceita_similar:!!i.aceita_similar,obs:i.obs}))});
+    S.draft=null;await recarregar();toast('Cotação salva');
+    if(location.hash!=='#cot-'+r.id)location.hash='#cot-'+r.id;else draw();
+  }catch(err){toast(err.message,true);b.disabled=false;b.textContent='Salvar cotação'}
+}
+
+/* ---- Início ---- */
+const token=new URLSearchParams(location.search).get('c');
+if(token)fornecedor(token);else{bindPainel();painel()}
+}
+</script>
+</body>
+</html>
